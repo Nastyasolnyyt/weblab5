@@ -44,10 +44,10 @@ def stats_users():
         flash("У вас недостаточно прав.", "warning")
         return redirect(url_for('index'))
 
-    # Считаем посещения по пользователям
+    # Считаем посещения по пользователям (включая тех, у кого 0 посещений)
     stats = db.session.query(
         User.last_name, User.first_name, User.middle_name, func.count(VisitLog.id).label('count')
-    ).join(VisitLog, User.id == VisitLog.user_id).group_by(User.id).order_by(db.desc('count')).all()
+    ).outerjoin(VisitLog, User.id == VisitLog.user_id).group_by(User.id).order_by(db.desc('count')).all()
     
     # Добавляем анонимов отдельно
     anon_count = VisitLog.query.filter_by(user_id=None).count()
@@ -77,7 +77,9 @@ def export_users_csv():
     
     stats = db.session.query(
         User.last_name, User.first_name, User.middle_name, func.count(VisitLog.id)
-    ).join(VisitLog).group_by(User.id).all()
+    ).outerjoin(VisitLog).group_by(User.id).all()
+    
+    anon_count = VisitLog.query.filter_by(user_id=None).count()
     
     output = io.StringIO()
     writer = csv.writer(output)
@@ -85,6 +87,10 @@ def export_users_csv():
     for i, row in enumerate(stats, 1):
         fio = f"{row[0]} {row[1]} {row[2] or ''}"
         writer.writerow([i, fio.strip(), row[3]])
+    
+    # Добавляем анонимных пользователей
+    if anon_count > 0:
+        writer.writerow([len(stats) + 1, "Неаутентифицированный пользователь", anon_count])
     
     return Response(output.getvalue(), mimetype="text/csv", 
                     headers={"Content-disposition": "attachment; filename=users_report.csv"})
