@@ -7,13 +7,20 @@
         <th>Пользователь</th>
         <th>Количество посещений</th>
     </tr>
-    {% for user, count in stats %}
+    {% for last_name, first_name, middle_name, count in stats %}
     <tr>
         <td>{{ loop.index }}</td>
-        <td>{{ user.get_full_name() }}</td>
+        <td>{{ last_name }} {{ first_name }} {{ middle_name or '' }}</td>
         <td>{{ count }}</td>
     </tr>
     {% endfor %}
+    {% if anon_count > 0 %}
+    <tr>
+        <td>{{ stats|length + 1 }}</td>
+        <td>Неаутентифицированный пользователь</td>
+        <td>{{ anon_count }}</td>
+    </tr>
+    {% endif %}
 </table>
 <br>
 <a href="{{ url_for('reports.export_users_csv') }}">
