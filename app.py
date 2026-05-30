@@ -9,7 +9,7 @@ from reports import reports_bp
 app = Flask(__name__)
 app.secret_key = 'super_secret_key_lab5'
 
-# Исправил путь к базе, чтобы она точно создавалась в нужной папке
+
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(basedir, "app.db")}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
